@@ -1,0 +1,63 @@
+{
+  "name": "api-gateway",
+  "image": "${image_url}",
+  "essential": true,
+  "portMappings": [
+    {
+      "containerPort": 8000,
+      "hostPort": 8000,
+      "protocol": "tcp"
+    }
+  ],
+  "environment": [
+    {
+      "name": "ENVIRONMENT",
+      "value": "${environment}"
+    },
+    {
+      "name": "AWS_REGION",
+      "value": "${region}"
+    },
+    {
+      "name": "DATABASE_URL",
+      "value": "postgresql://pokenetwork:${ssm:database_password}@${postgres_endpoint}:5432/pokenetwork"
+    },
+    {
+      "name": "MONGODB_URI",
+      "value": "mongodb://pokenetwork:${ssm:database_password}@${mongodb_endpoint}:27017/pokenetwork_social"
+    },
+    {
+      "name": "REDIS_URL",
+      "value": "redis://${redis_endpoint}:6379"
+    },
+    {
+      "name": "JWT_SECRET_KEY",
+      "value": "${ssm:jwt_secret}"
+    }
+  ],
+  "secrets": [
+    {
+      "name": "DATABASE_PASSWORD",
+      "valueFrom": "/pokenetwork-production/database/password"
+    },
+    {
+      "name": "JWT_SECRET",
+      "valueFrom": "/pokenetwork-production/auth/jwt-secret"
+    }
+  ],
+  "logConfiguration": {
+    "logDriver": "awslogs",
+    "options": {
+      "awslogs-group": "${log_group}",
+      "awslogs-region": "${region}",
+      "awslogs-stream-prefix": "api-gateway"
+    }
+  },
+  "healthCheck": {
+    "command": ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"],
+    "interval": 30,
+    "timeout": 5,
+    "retries": 3,
+    "startPeriod": 60
+  }
+}

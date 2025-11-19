@@ -1,0 +1,106 @@
+version: '3.8'
+
+services:
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://pokenetwork:pokenetwork@postgres:5432/pokenetwork
+      - REDIS_URL=redis://redis:6379
+      - SOCIAL_SERVICE_URL=http://social-service:8001
+      - TRADING_SERVICE_URL=http://trading-service:8002
+      - GEO_SERVICE_URL=http://geo-service:8003
+      - JWT_SECRET_KEY=your-super-secret-jwt-key
+      - ALLOWED_ORIGINS=http://localhost:3000
+    depends_on:
+      - postgres
+      - redis
+      - social-service
+      - trading-service
+      - geo-service
+    networks:
+      - pokenetwork
+
+  social-service:
+    build: ./social-service
+    ports:
+      - "8001:8001"
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017/pokenetwork_social
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=your-super-secret-jwt-key
+    depends_on:
+      - mongo
+      - redis
+    networks:
+      - pokenetwork
+
+  trading-service:
+    build: ./trading-service
+    ports:
+      - "8002:8002"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://pokenetwork:pokenetwork@postgres:5432/pokenetwork_trading
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - pokenetwork
+
+  geo-service:
+    build: ./geo-service
+    ports:
+      - "8003:8003"
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017/pokenetwork_geo
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - mongo
+      - redis
+    networks:
+      - pokenetwork
+
+  postgres:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=pokenetwork
+      - POSTGRES_USER=pokenetwork
+      - POSTGRES_PASSWORD=pokenetwork
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - pokenetwork
+
+  mongo:
+    image: mongo:6
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=password
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - pokenetwork
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - pokenetwork
+
+volumes:
+  postgres_data:
+  mongo_data:
+  redis_data:
+
+networks:
+  pokenetwork:
+    driver: bridge
