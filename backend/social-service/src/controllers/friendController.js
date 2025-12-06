@@ -1,165 +1,116 @@
 const Friend = require('../models/Friend');
 const User = require('../models/User');
 
+// Listar amigos
 exports.getFriends = async (req, res) => {
   try {
-    const { user_id } = req.params;
-    const { status = 'accepted', page = 1, limit = 50 } = req.query;
-    
+    const user_id = req.user?.id;
+    if (!user_id) return res.status(401).json({ success: false, error: 'Unauthorized' });
+
+    const page = parseInt(req.query.page ?? 1);
+    const limit = parseInt(req.query.limit ?? 20);
+
     const friends = await Friend.find({
       $or: [
-        { user_id, status },
-        { friend_id: user_id, status }
+        { user_id, status: 'accepted' },
+        { friend_id: user_id, status: 'accepted' }
       ]
     })
-    .populate('user_id', 'username avatar_url level reputation')
-    .populate('friend_id', 'username avatar_url level reputation')
-    .limit(limit * 1)
-    .skip((page - 1) * limit)
-    .sort({ created_at: -1 });
-    
-    // Format response to always show friend's profile
-    const formattedFriends = friends.map(friend => {
-      const friendProfile = friend.user_id._id.toString() === user_id ? 
-        friend.friend_id : friend.user_id;
-      
+      .populate('user_id', 'username avatar_url level reputation')
+      .populate('friend_id', 'username avatar_url level reputation')
+      .limit(limit)
+      .skip((page - 1) * limit)
+      .sort({ created_at: -1 });
+
+    // Map to always return "the other person"
+    const result = friends.map(f => {
+      const selfIsUserId = f.user_id._id.toString() === user_id;
+      const friendProfile = selfIsUserId ? f.friend_id : f.user_id;
       return {
-        friendship_id: friend._id,
-        status: friend.status,
-        created_at: friend.created_at,
-        friend: friendProfile
+        ...friendProfile.toObject(),
+        friendship: {
+          id: f._id,
+          status: f.status,
+          created_at: f.created_at
+        }
       };
     });
-    
-    res.json({
-      success: true,
-      data: formattedFriends
-    });
+
+    return res.json({ success: true, data: result });
+
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
+    return res.status(500).json({ success: false, error: error.message });
   }
 };
 
+
+// Agregar amigo
 exports.addFriend = async (req, res) => {
   try {
-    const { user_id } = req.params;
+    const user_id = req.user?.id;
+    if (!user_id) return res.status(401).json({ success: false, error: 'Unauthorized' });
+
     const { friend_id } = req.body;
-    
-    if (user_id === friend_id) {
-      return res.status(400).json({
-        success: false,
-        error: 'Cannot add yourself as a friend'
-      });
+
+    if (!friend_id) {
+      return res.status(400).json({ success: false, error: 'friend_id missing' });
     }
-    
-    // Check if friendship already exists
-    const existingFriendship = await Friend.findOne({
+
+    if (user_id === friend_id) {
+      return res.status(400).json({ success: false, error: 'Cannot add yourself' });
+    }
+
+    const existing = await Friend.findOne({
       $or: [
         { user_id, friend_id },
         { user_id: friend_id, friend_id: user_id }
       ]
     });
-    
-    if (existingFriendship) {
-      return res.status(400).json({
-        success: false,
-        error: 'Friendship already exists'
-      });
+
+    if (existing) {
+      return res.status(400).json({ success: false, error: 'Friendship already exists' });
     }
-    
-    const friendship = new Friend({
+
+    const friendship = await Friend.create({
       user_id,
       friend_id,
-      status: 'pending'
+      status: 'pending',
+      created_at: new Date()
     });
-    
-    await friendship.save();
-    
-    res.status(201).json({
-      success: true,
-      data: friendship
-    });
+
+    return res.status(201).json({ success: true, data: friendship });
+
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
+    return res.status(500).json({ success: false, error: error.message });
   }
 };
 
-exports.acceptFriendRequest = async (req, res) => {
+
+// Aceptar amigo
+exports.acceptFriend = async (req, res) => {
   try {
-    const { user_id } = req.params;
-    const { friendship_id } = req.body;
-    
-    const friendship = await Friend.findOne({
-      _id: friendship_id,
-      friend_id: user_id,
-      status: 'pending'
-    });
-    
+    const user_id = req.user?.id;
+    if (!user_id) return res.status(401).json({ success: false, error: 'Unauthorized' });
+
+    const { friendship_id } = req.params;
+
+    const friendship = await Friend.findOneAndUpdate(
+      { _id: friendship_id, friend_id: user_id, status: 'pending' }, 
+      { status: 'accepted', accepted_at: new Date() },
+      { new: true }
+    );
+
     if (!friendship) {
-      return res.status(404).json({
-        success: false,
-        error: 'Friend request not found'
-      });
+      return res.status(404).json({ success: false, error: 'Not found' });
     }
-    
-    friendship.status = 'accepted';
-    friendship.accepted_at = new Date();
-    await friendship.save();
-    
-    // Update friends count for both users
+
+    // increase counters
     await User.findByIdAndUpdate(friendship.user_id, { $inc: { friends_count: 1 } });
     await User.findByIdAndUpdate(friendship.friend_id, { $inc: { friends_count: 1 } });
-    
-    res.json({
-      success: true,
-      data: friendship
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
-  }
-};
 
-exports.removeFriend = async (req, res) => {
-  try {
-    const { user_id, friend_id } = req.params;
-    
-    const friendship = await Friend.findOneAndDelete({
-      $or: [
-        { user_id, friend_id },
-        { user_id: friend_id, friend_id: user_id }
-      ]
-    });
-    
-    if (!friendship) {
-      return res.status(404).json({
-        success: false,
-        error: 'Friendship not found'
-      });
-    }
-    
-    // Update friends count for both users
-    if (friendship.status === 'accepted') {
-      await User.findByIdAndUpdate(friendship.user_id, { $inc: { friends_count: -1 } });
-      await User.findByIdAndUpdate(friendship.friend_id, { $inc: { friends_count: -1 } });
-    }
-    
-    res.json({
-      success: true,
-      message: 'Friend removed successfully'
-    });
+    return res.json({ success: true, data: friendship });
+
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
+    return res.status(500).json({ success: false, error: error.message });
   }
 };

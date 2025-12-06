@@ -2,23 +2,19 @@ const mongoose = require('mongoose');
 
 const friendSchema = new mongoose.Schema({
   user_id: {
-    type: String,
-    required: true,
-    ref: 'User'
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: true
   },
   friend_id: {
-    type: String,
-    required: true,
-    ref: 'User'
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: true
   },
   status: {
     type: String,
     enum: ['pending', 'accepted', 'blocked'],
     default: 'pending'
-  },
-  created_at: {
-    type: Date,
-    default: Date.now
   },
   accepted_at: {
     type: Date,
@@ -28,7 +24,7 @@ const friendSchema = new mongoose.Schema({
   timestamps: { createdAt: 'created_at' }
 });
 
-// Compound index to ensure unique friendships
+// Unique friendship
 friendSchema.index({ user_id: 1, friend_id: 1 }, { unique: true });
 friendSchema.index({ friend_id: 1, user_id: 1 });
 

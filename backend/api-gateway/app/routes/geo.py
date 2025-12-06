@@ -22,7 +22,7 @@ async def get_nearby(
     radius: float = Query(5.0, description="Radius in kilometers"),
     current_user: Optional[dict] = Depends(get_optional_user)
 ):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=5.0) as client:
         try:
             response = await client.get(
                 f"{GEO_SERVICE_URL}/nearby",
@@ -40,7 +40,7 @@ async def report_sighting(
     sighting_data: SightingData,
     current_user: dict = Depends(get_current_user)
 ):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=5.0) as client:
         try:
             response = await client.post(
                 f"{GEO_SERVICE_URL}/sightings",
@@ -65,7 +65,7 @@ async def get_events(
     lng: Optional[float] = Query(None),
     radius: Optional[float] = Query(None)
 ):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=5.0) as client:
         try:
             params = {}
             if lat and lng:
@@ -86,7 +86,7 @@ async def get_heatmap(
     pokemon_id: Optional[int] = Query(None),
     days: int = Query(7, ge=1, le=30)
 ):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=5.0) as client:
         try:
             params = {"days": days}
             if pokemon_id:

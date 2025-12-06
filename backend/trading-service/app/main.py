@@ -55,7 +55,8 @@ async def admin_stats():
     
     async with get_db() as db:
         total_trades = await db.scalar(func.count(Trade.id))
-        completed_trades = await db.scalar(func.count(Trade.id).filter(Trade.status == 'completed'))
+        stmt = select(func.count()).where(Trade.status == TradeStatus.COMPLETED)
+        completed_trades = await db.scalar(stmt)
         pending_trades = await db.scalar(func.count(Trade.id).filter(Trade.status == 'pending'))
         
         return {

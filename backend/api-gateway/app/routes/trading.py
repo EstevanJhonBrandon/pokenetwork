@@ -22,7 +22,7 @@ async def get_marketplace(
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100)
 ):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=5.0) as client:
         try:
             params = {
                 "page": page,
@@ -47,7 +47,7 @@ async def get_marketplace(
 
 @router.get("/my-trades")
 async def get_my_trades(current_user: dict = Depends(get_current_user)):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=5.0) as client:
         try:
             response = await client.get(
                 f"{TRADING_SERVICE_URL}/users/{current_user['user_id']}/trades"
@@ -64,7 +64,7 @@ async def create_trade(
     trade_data: TradeOffer,
     current_user: dict = Depends(get_current_user)
 ):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=5.0) as client:
         try:
             response = await client.post(
                 f"{TRADING_SERVICE_URL}/trades",
@@ -84,7 +84,7 @@ async def create_trade(
 
 @router.post("/trades/{trade_id}/accept")
 async def accept_trade(trade_id: str, current_user: dict = Depends(get_current_user)):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=5.0) as client:
         try:
             response = await client.post(
                 f"{TRADING_SERVICE_URL}/trades/{trade_id}/accept",
@@ -99,7 +99,7 @@ async def accept_trade(trade_id: str, current_user: dict = Depends(get_current_u
 
 @router.post("/trades/{trade_id}/reject")
 async def reject_trade(trade_id: str, current_user: dict = Depends(get_current_user)):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=5.0) as client:
         try:
             response = await client.post(
                 f"{TRADING_SERVICE_URL}/trades/{trade_id}/reject",
@@ -114,7 +114,7 @@ async def reject_trade(trade_id: str, current_user: dict = Depends(get_current_u
 
 @router.get("/offers")
 async def get_trade_offers(current_user: dict = Depends(get_current_user)):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=5.0) as client:
         try:
             response = await client.get(
                 f"{TRADING_SERVICE_URL}/users/{current_user['user_id']}/offers"

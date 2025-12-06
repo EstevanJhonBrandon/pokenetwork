@@ -2,13 +2,13 @@ const express = require('express');
 const router = express.Router();
 const userController = require('../controllers/userController');
 
-// Get user profile by username
+// Perfil público por username
 router.get('/:username/profile', userController.getUserProfile);
 
-// Update user profile
-router.put('/:user_id/profile', userController.updateUserProfile);
+// Actualizar mi perfil
+router.put('/profile', userController.updateUserProfile);
 
-// Search users
+// Buscar usuarios
 router.get('/search', userController.searchUsers);
 
 module.exports = router;

@@ -19,7 +19,7 @@ class Token(BaseModel):
 
 @router.post("/register", response_model=Token)
 async def register(user_data: UserRegister):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=5.0) as client:
         try:
             # En una implementación real, esto iría al servicio de autenticación
             # Por ahora simulamos la creación de usuario
@@ -43,7 +43,7 @@ async def register(user_data: UserRegister):
 
 @router.post("/login", response_model=Token)
 async def login(form_data: OAuth2PasswordRequestForm = Depends()):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=5.0) as client:
         try:
             response = await client.post(
                 f"{os.getenv('AUTH_SERVICE_URL', 'http://localhost:8004')}/login",

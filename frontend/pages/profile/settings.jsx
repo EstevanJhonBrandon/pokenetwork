@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FaUser, FaBell, FaShield, FaPalette } from 'react-icons/fa';
+import { FaUser, FaBell, FaShieldAlt, FaPalette } from 'react-icons/fa';
 
 const SettingsPage = () => {
   const [activeTab, setActiveTab] = useState('profile');

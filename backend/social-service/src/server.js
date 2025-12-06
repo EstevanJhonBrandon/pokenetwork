@@ -7,12 +7,21 @@ const { Server } = require('socket.io');
 
 const app = express();
 const server = createServer(app);
+
+const allowed = (process.env.ALLOWED_ORIGINS || "http://localhost:3000").split(",")
+
+app.use(cors({
+  origin: allowed,
+  credentials: true
+}))
+
 const io = new Server(server, {
   cors: {
-    origin: process.env.ALLOWED_ORIGINS || "http://localhost:3000",
-    methods: ["GET", "POST"]
+    origin: allowed,
+    methods: ["GET", "POST"],
+    credentials: true
   }
-});
+})
 
 // Routes
 const postRoutes = require('./routes/posts');
@@ -42,6 +51,9 @@ app.get('/health', (req, res) => {
 
 // Admin routes
 app.get('/admin/stats', async (req, res) => {
+  if (!req.headers.authorization) {
+    return res.status(403).json({ error: 'Forbidden' })
+  }
   try {
     const Post = require('./models/Post');
     const User = require('./models/User');
@@ -86,7 +98,7 @@ io.on('connection', (socket) => {
 });
 
 // Database connection
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/pokenetwork_social')
+mongoose.connect(process.env.MONGODB_URI || 'mongodb://mongo:27017/pokenetwork_social')
   .then(() => console.log('Connected to MongoDB'))
   .catch(err => console.error('MongoDB connection error:', err));
 

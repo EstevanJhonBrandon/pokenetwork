@@ -1,0 +1,85 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "PokeNetwork ETL Performance",
+    "tags": ["pokenetwork", "etl", "performance"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "ETL Processing Time",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+        "targets": [
+          {
+            "expr": "pokenetwork_etl_duration_seconds{dag_id=~\"social_etl_dag|trading_etl_dag|geo_etl_dag\"}",
+            "legendFormat": "{{dag_id}}"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "palette-classic"},
+            "unit": "s"
+          }
+        }
+      },
+      {
+        "id": 2,
+        "title": "Data Volume Processed",
+        "type": "stat",
+        "gridPos": {"h": 8, "w": 6, "x": 12, "y": 0},
+        "targets": [
+          {
+            "expr": "pokenetwork_data_volume_total",
+            "legendFormat": "{{data_type}}"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "value"},
+            "unit": "short"
+          }
+        }
+      },
+      {
+        "id": 3,
+        "title": "API Response Times",
+        "type": "timeseries",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+        "targets": [
+          {
+            "expr": "pokenetwork_api_response_time_seconds",
+            "legendFormat": "{{api_endpoint}}"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {"mode": "palette-classic"},
+            "unit": "s"
+          }
+        }
+      },
+      {
+        "id": 4,
+        "title": "Data Quality Score",
+        "type": "gauge",
+        "gridPos": {"h": 8, "w": 6, "x": 12, "y": 8},
+        "targets": [
+          {
+            "expr": "pokenetwork_data_quality_score",
+            "legendFormat": "Overall Quality"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "min": 0,
+            "max": 100,
+            "unit": "percent"
+          }
+        }
+      }
+    ],
+    "time": {"from": "now-7d", "to": "now"},
+    "refresh": "1m"
+  }
+}

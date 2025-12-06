@@ -14,7 +14,7 @@ async def get_social_feed(
     limit: int = Query(20, ge=1, le=100),
     current_user: Optional[dict] = Depends(get_optional_user)
 ):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=5.0) as client:
         try:
             params = {"page": page, "limit": limit}
             if current_user:
@@ -37,7 +37,7 @@ async def create_post(
     location: Optional[str] = None,
     current_user: dict = Depends(get_current_user)
 ):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=5.0) as client:
         try:
             response = await client.post(
                 f"{SOCIAL_SERVICE_URL}/posts",
@@ -56,7 +56,7 @@ async def create_post(
 
 @router.get("/friends")
 async def get_friends(current_user: dict = Depends(get_current_user)):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=5.0) as client:
         try:
             response = await client.get(
                 f"{SOCIAL_SERVICE_URL}/users/{current_user['user_id']}/friends"
@@ -70,7 +70,7 @@ async def get_friends(current_user: dict = Depends(get_current_user)):
 
 @router.post("/friends/{friend_id}")
 async def add_friend(friend_id: str, current_user: dict = Depends(get_current_user)):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=5.0) as client:
         try:
             response = await client.post(
                 f"{SOCIAL_SERVICE_URL}/users/{current_user['user_id']}/friends",
@@ -85,7 +85,7 @@ async def add_friend(friend_id: str, current_user: dict = Depends(get_current_us
 
 @router.get("/users/{username}/profile")
 async def get_user_profile(username: str):
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=5.0) as client:
         try:
             response = await client.get(f"{SOCIAL_SERVICE_URL}/users/{username}/profile")
             return response.json()

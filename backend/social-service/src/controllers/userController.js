@@ -1,97 +1,80 @@
 const User = require('../models/User');
 
+// Perfil público por username
 exports.getUserProfile = async (req, res) => {
   try {
     const { username } = req.params;
     
-    const user = await User.findOne({ username });
-    
+    const user = await User.findOne({ username })
+      .select('username avatar_url level reputation pokemon_count bio badges');
+
     if (!user) {
-      return res.status(404).json({
-        success: false,
-        error: 'User not found'
-      });
+      return res.status(404).json({ success: false, error: 'User not found' });
     }
-    
-    res.json({
-      success: true,
-      data: user
-    });
+
+    return res.json({ success: true, data: user });
+
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
+    return res.status(500).json({ success: false, error: error.message });
   }
 };
 
+
+// Update perfil del usuario logueado
 exports.updateUserProfile = async (req, res) => {
   try {
-    const { user_id } = req.params;
-    const updateData = req.body;
-    
-    // Remove immutable fields
-    delete updateData.user_id;
-    delete updateData.username;
-    delete updateData.created_at;
-    
-    const user = await User.findOneAndUpdate(
-      { user_id },
-      { ...updateData, updated_at: new Date() },
-      { new: true, runValidators: true }
-    );
-    
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        error: 'User not found'
-      });
-    }
-    
-    res.json({
-      success: true,
-      data: user
+    const user_id = req.user?.id;
+    if (!user_id) return res.status(401).json({ success: false, error: 'Unauthorized' });
+
+    // limit what can be updated
+    const allowedFields = ['avatar_url', 'bio', 'location', 'badges'];
+    const updateData = {};
+
+    allowedFields.forEach(field => {
+      if (req.body[field] !== undefined) {
+        updateData[field] = req.body[field];
+      }
     });
+
+    updateData.updated_at = new Date();
+
+    const user = await User.findByIdAndUpdate(user_id, updateData, {
+      new: true,
+      runValidators: true
+    });
+
+    return res.json({ success: true, data: user });
+
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
+    return res.status(500).json({ success: false, error: error.message });
   }
 };
 
+
+// Search usuarios
 exports.searchUsers = async (req, res) => {
   try {
-    const { query, page = 1, limit = 20 } = req.query;
-    
-    if (!query || query.length < 2) {
-      return res.status(400).json({
-        success: false,
-        error: 'Query must be at least 2 characters long'
-      });
+    const q = req.query.query;
+    const page = parseInt(req.query.page ?? 1);
+    const limit = parseInt(req.query.limit ?? 20);
+
+    if (!q || q.length < 2) {
+      return res.status(400).json({ success: false, error: 'Query too short' });
     }
-    
-    const searchRegex = new RegExp(query, 'i');
-    
+
+    const searchRegex = new RegExp(q, 'i');
+
     const users = await User.find({
-      $or: [
-        { username: searchRegex },
-        { email: searchRegex }
-      ]
+      $or: [{ username: searchRegex }, { email: searchRegex }]
     })
-    .select('username avatar_url level reputation pokemon_count')
-    .limit(limit * 1)
-    .skip((page - 1) * limit)
-    .sort({ reputation: -1 });
-    
-    res.json({
-      success: true,
-      data: users
-    });
+      .select('username avatar_url level reputation pokemon_count')
+      .limit(limit)
+      .skip((page - 1) * limit)
+      .sort({ reputation: -1 });
+
+    return res.json({ success: true, data: users });
+
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
+    return res.status(500).json({ success: false, error: error.message });
   }
 };

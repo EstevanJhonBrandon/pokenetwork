@@ -1,11 +1,6 @@
 const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema({
-  user_id: {
-    type: String,
-    required: true,
-    unique: true
-  },
   username: {
     type: String,
     required: true,
@@ -21,10 +16,7 @@ const userSchema = new mongoose.Schema({
     trim: true,
     lowercase: true
   },
-  avatar_url: {
-    type: String,
-    default: null
-  },
+  avatar_url: String,
   bio: {
     type: String,
     maxlength: 500,
@@ -62,20 +54,11 @@ const userSchema = new mongoose.Schema({
   last_active: {
     type: Date,
     default: Date.now
-  },
-  created_at: {
-    type: Date,
-    default: Date.now
-  },
-  updated_at: {
-    type: Date,
-    default: Date.now
   }
 }, {
-  timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' }
+  timestamps: true
 });
 
-// Indexes
 userSchema.index({ username: 1 });
 userSchema.index({ email: 1 });
 userSchema.index({ reputation: -1 });

@@ -45,12 +45,11 @@ async def get_trades(
 
 @router.post("/")
 async def create_trade(
-    user_offer_id: str,
-    user_receive_id: str,
     pokemon_offer_id: int,
     pokemon_receive_id: int,
     notes: Optional[str] = None,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    user_id: str = Depends(get_current_user)
 ):
     if user_offer_id == user_receive_id:
         raise HTTPException(status_code=400, detail="Cannot trade with yourself")

@@ -2,16 +2,19 @@ const express = require('express');
 const router = express.Router();
 const friendController = require('../controllers/friendController');
 
-// Get user's friends
-router.get('/:user_id/friends', friendController.getFriends);
+// Siempre usa el user del token (req.user)
+// El Gateway mete req.user automáticamente
 
-// Add friend
-router.post('/:user_id/friends', friendController.addFriend);
+// Listar mis amigos
+router.get('/', friendController.getFriends);
 
-// Accept friend request
-router.post('/:user_id/friends/accept', friendController.acceptFriendRequest);
+// Enviar solicitud de amistad
+router.post('/', friendController.addFriend);
 
-// Remove friend
-router.delete('/:user_id/friends/:friend_id', friendController.removeFriend);
+// Aceptar solicitud (por ID de friendship)
+router.post('/:friendship_id/accept', friendController.acceptFriend);
+
+// Eliminar amigo
+router.delete('/:friend_id', friendController.removeFriend);
 
 module.exports = router;

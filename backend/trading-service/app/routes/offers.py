@@ -20,7 +20,8 @@ async def get_offers(db: AsyncSession = Depends(get_db)):
 
 @router.post("/")
 async def create_offer(
-    user_id: str,
+    db: AsyncSession = Depends(get_db),
+    user = Depends(get_current_user),
     pokemon_offer_id: int,
     pokemon_wanted_ids: list,
     description: str = "",
@@ -28,7 +29,7 @@ async def create_offer(
 ):
     offer = TradeOffer(
         id=str(uuid.uuid4()),
-        user_id=user_id,
+        user_id = user.sub,
         pokemon_offer_id=pokemon_offer_id,
         pokemon_wanted_ids=json.dumps(pokemon_wanted_ids),
         description=description

@@ -5,10 +5,10 @@ from app.database import Base
 class TradeOffer(Base):
     __tablename__ = "trade_offers"
     
-    id = Column(String, primary_key=True, index=True)
-    user_id = Column(String, nullable=False, index=True)
+    id = Column(UUID, primary_key=True, index=True)
+    user_id = Column(UUID, nullable=False, index=True)
     pokemon_offer_id = Column(Integer, nullable=False)
-    pokemon_wanted_ids = Column(Text, nullable=False)  # JSON array of Pokémon IDs
+    pokemon_wanted_ids = Column(JSON, nullable=False)  # JSON array of Pokémon IDs
     description = Column(Text, nullable=True)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())

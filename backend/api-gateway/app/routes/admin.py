@@ -19,7 +19,7 @@ async def get_admin_stats(current_user: dict = Depends(get_current_user)):
         "geo": os.getenv("GEO_SERVICE_URL", "http://geo-service:8003"),
     }
     
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=5.0) as client:
         for service_name, service_url in services.items():
             try:
                 response = await client.get(f"{service_url}/admin/stats")

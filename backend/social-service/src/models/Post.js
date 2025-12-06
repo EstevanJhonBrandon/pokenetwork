@@ -3,19 +3,16 @@ const mongoosePaginate = require('mongoose-paginate-v2');
 
 const postSchema = new mongoose.Schema({
   user_id: {
-    type: String,
-    required: true,
-    ref: 'User'
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: true
   },
   content: {
     type: String,
     required: true,
     maxlength: 2000
   },
-  image_url: {
-    type: String,
-    default: null
-  },
+  image_url: String,
   location: {
     type: {
       type: String,
@@ -27,10 +24,7 @@ const postSchema = new mongoose.Schema({
       default: null
     }
   },
-  location_name: {
-    type: String,
-    default: null
-  },
+  location_name: String,
   type: {
     type: String,
     enum: ['text', 'image', 'event', 'achievement'],
@@ -55,23 +49,13 @@ const postSchema = new mongoose.Schema({
   is_public: {
     type: Boolean,
     default: true
-  },
-  created_at: {
-    type: Date,
-    default: Date.now
-  },
-  updated_at: {
-    type: Date,
-    default: Date.now
   }
 }, {
-  timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' }
+  timestamps: true
 });
 
-// Plugins
 postSchema.plugin(mongoosePaginate);
 
-// Indexes
 postSchema.index({ user_id: 1, created_at: -1 });
 postSchema.index({ created_at: -1 });
 postSchema.index({ location: '2dsphere' });

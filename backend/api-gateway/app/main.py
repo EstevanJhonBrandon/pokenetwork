@@ -90,6 +90,11 @@ async def protected_route(current_user: dict = Depends(get_current_user)):
         "user": current_user
     }
 
+@app.post("/social/friends")
+async def add_friend(current_user=Depends(get_current_user)):
+    data = await request.json()
+    data["user_id"] = current_user["sub"]
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000)

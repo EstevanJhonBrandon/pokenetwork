@@ -1,3 +1,8 @@
 frontend/.next
 frontend/package-lock.json
 frontend/node_modules
+
+backend/env
+backend/api-gateway/app/dependencies
+backend/geo-service/node_modules
+backend/social-service/node_modules

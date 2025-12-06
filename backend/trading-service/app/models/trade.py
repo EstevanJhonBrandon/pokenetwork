@@ -14,8 +14,8 @@ class TradeStatus(enum.Enum):
 class Trade(Base):
     __tablename__ = "trades"
     
-    id = Column(String, primary_key=True, index=True)
-    user_offer_id = Column(String, nullable=False, index=True)
+    id = Column(UUID, primary_key=True, index=True)
+    user_offer_id = Column(UUID, nullable=False, index=True)
     user_receive_id = Column(String, nullable=False, index=True)
     pokemon_offer_id = Column(Integer, nullable=False)
     pokemon_receive_id = Column(Integer, nullable=False)

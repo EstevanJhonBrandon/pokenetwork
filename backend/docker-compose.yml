@@ -1,18 +1,33 @@
-version: '3.8'
+version: "3.9"
 
 services:
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: "http://localhost:8000"
+    depends_on:
+      - api-gateway
+    networks:
+      - pokenetwork
+
   api-gateway:
-    build: ./api-gateway
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=postgresql+asyncpg://pokenetwork:pokenetwork@postgres:5432/pokenetwork
-      - REDIS_URL=redis://redis:6379
-      - SOCIAL_SERVICE_URL=http://social-service:8001
-      - TRADING_SERVICE_URL=http://trading-service:8002
-      - GEO_SERVICE_URL=http://geo-service:8003
-      - JWT_SECRET_KEY=your-super-secret-jwt-key
-      - ALLOWED_ORIGINS=http://localhost:3000
+      DATABASE_URL: "postgresql+asyncpg://pokenetwork:pokenetwork_password_2024@postgres:5432/pokenetwork"
+      REDIS_URL: "redis://redis:6379"
+      SOCIAL_SERVICE_URL: "http://social-service:8001"
+      TRADING_SERVICE_URL: "http://trading-service:8002"
+      GEO_SERVICE_URL: "http://geo-service:8003"
+      JWT_SECRET_KEY: "your-super-secret-jwt-key"
+      ALLOWED_ORIGINS: "http://localhost:3000"
     depends_on:
       - postgres
       - redis
@@ -23,13 +38,15 @@ services:
       - pokenetwork
 
   social-service:
-    build: ./social-service
+    build:
+      context: ./social-service
+      dockerfile: Dockerfile
     ports:
       - "8001:8001"
     environment:
-      - MONGODB_URI=mongodb://mongo:27017/pokenetwork_social
-      - REDIS_URL=redis://redis:6379
-      - JWT_SECRET=your-super-secret-jwt-key
+      MONGODB_URI: "mongodb://mongo:27017/pokenetwork_social"
+      REDIS_URL: "redis://redis:6379"
+      JWT_SECRET: "your-super-secret-jwt-key"
     depends_on:
       - mongo
       - redis
@@ -37,12 +54,14 @@ services:
       - pokenetwork
 
   trading-service:
-    build: ./trading-service
+    build:
+      context: ./trading-service
+      dockerfile: Dockerfile
     ports:
       - "8002:8002"
     environment:
-      - DATABASE_URL=postgresql+asyncpg://pokenetwork:pokenetwork@postgres:5432/pokenetwork_trading
-      - REDIS_URL=redis://redis:6379
+      DATABASE_URL: "postgresql+asyncpg://pokenetwork:pokenetwork_password_2024@postgres:5432/pokenetwork"
+      REDIS_URL: "redis://redis:6379"
     depends_on:
       - postgres
       - redis
@@ -50,12 +69,14 @@ services:
       - pokenetwork
 
   geo-service:
-    build: ./geo-service
+    build:
+      context: ./geo-service
+      dockerfile: Dockerfile
     ports:
       - "8003:8003"
     environment:
-      - MONGODB_URI=mongodb://mongo:27017/pokenetwork_geo
-      - REDIS_URL=redis://redis:6379
+      MONGODB_URI: "mongodb://mongo:27017/pokenetwork_geo"
+      REDIS_URL: "redis://redis:6379"
     depends_on:
       - mongo
       - redis
@@ -65,9 +86,9 @@ services:
   postgres:
     image: postgres:15
     environment:
-      - POSTGRES_DB=pokenetwork
-      - POSTGRES_USER=pokenetwork
-      - POSTGRES_PASSWORD=pokenetwork
+      POSTGRES_DB: pokenetwork
+      POSTGRES_USER: pokenetwork
+      POSTGRES_PASSWORD: pokenetwork_password_2024
     ports:
       - "5432:5432"
     volumes:
@@ -78,8 +99,8 @@ services:
   mongo:
     image: mongo:6
     environment:
-      - MONGO_INITDB_ROOT_USERNAME=admin
-      - MONGO_INITDB_ROOT_PASSWORD=password
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
     ports:
       - "27017:27017"
     volumes:

@@ -1,0 +1,22 @@
+{
+    "pokenetwork_db": {
+        "conn_type": "postgres",
+        "host": "postgres",
+        "login": "airflow",
+        "password": "airflow",
+        "port": 5432,
+        "schema": "pokenetwork"
+    },
+    "slack_default": {
+        "conn_type": "http",
+        "host": "https://hooks.slack.com",
+        "password": "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK"
+    },
+    "pokenetwork_default": {
+        "conn_type": "http",
+        "host": "https://api.pokenetwork.com",
+        "login": "api_user",
+        "password": "api_token_here",
+        "port": 443
+    }
+}

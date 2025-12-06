@@ -1,0 +1,96 @@
+groups:
+  - name: pokenetwork_alerts
+    rules:
+      # Airflow Alerts
+      - alert: AirflowSchedulerDown
+        expr: up{job="airflow"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          team: data_engineering
+        annotations:
+          summary: "Airflow scheduler is down"
+          description: "Airflow scheduler has been down for more than 2 minutes."
+
+      - alert: HighDAGFailureRate
+        expr: rate(airflow_task_failures_total[10m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+          team: data_engineering
+        annotations:
+          summary: "High DAG failure rate detected"
+          description: "DAG failure rate is above 10% for the last 5 minutes."
+
+      # System Alerts
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          team: infrastructure
+        annotations:
+          summary: "High CPU usage on {{ $labels.instance }}"
+          description: "CPU usage is above 80% for 5 minutes."
+
+      - alert: HighMemoryUsage
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+          team: infrastructure
+        annotations:
+          summary: "High memory usage on {{ $labels.instance }}"
+          description: "Memory usage is above 90% for 5 minutes."
+
+      # Database Alerts
+      - alert: DatabaseDown
+        expr: up{job="postgres_exporter"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          team: database
+        annotations:
+          summary: "PostgreSQL database is down"
+          description: "PostgreSQL database has been unreachable for 2 minutes."
+
+      - alert: HighDatabaseConnections
+        expr: pg_stat_database_numbackends{datname="pokenetwork"} > 50
+        for: 5m
+        labels:
+          severity: warning
+          team: database
+        annotations:
+          summary: "High number of database connections"
+          description: "Number of database connections is above 50 for 5 minutes."
+
+      # PokeNetwork Business Alerts
+      - alert: ETLProcessingDelayed
+        expr: time() - pokenetwork_last_successful_etl_run > 3600
+        for: 10m
+        labels:
+          severity: critical
+          team: data_engineering
+        annotations:
+          summary: "ETL processing delayed"
+          description: "No successful ETL run in the last hour."
+
+      - alert: DataQualityDegraded
+        expr: pokenetwork_data_quality_score < 80
+        for: 15m
+        labels:
+          severity: warning
+          team: data_quality
+        annotations:
+          summary: "Data quality degraded"
+          description: "Data quality score has dropped below 80%."
+
+      - alert: APIDown
+        expr: up{job="blackbox_exporter", instance=~".*pokenetwork.*"} == 0
+        for: 3m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "PokeNetwork API is down"
+          description: "PokeNetwork API has been unreachable for 3 minutes."
