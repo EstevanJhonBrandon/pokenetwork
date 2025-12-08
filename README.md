@@ -1,6 +1,15 @@
-# PokéNetwork 🔴⚪
+# 🔴⚪ PokéNetwork
 
-Proyecto integral de Administración de Bases de Datos que incluye backend, automatización con Airflow y monitoreo.
+![PostgreSQL](https://img.shields.io/badge/postgres-%23316192.svg?style=for-the-badge&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)
+![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
+![NodeJS](https://img.shields.io/badge/node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white)
+![Airflow](https://img.shields.io/badge/Airflow-017CEE?style=for-the-badge&logo=Apache%20Airflow&logoColor=white)
+
+> **Proyecto integral de Administración de Bases de Datos**
+> *Incluye backend, automatización de backups con Airflow y monitoreo.*
+
+---
 
 ## 1. Arquitectura General del Proyecto
 
